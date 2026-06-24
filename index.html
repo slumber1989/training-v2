@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《产品思维》企业内训播客</title>
+<style>
+  :root {
+    --blue-900: #1a3a5c;
+    --blue-800: #1e4d8c;
+    --blue-700: #2563a4;
+    --blue-600: #2b7bd6;
+    --blue-500: #3b8fe8;
+    --blue-400: #60a5fa;
+    --blue-200: #d6e8fa;
+    --blue-100: #e8f2fc;
+    --blue-50: #f5f9fd;
+    --white: #ffffff;
+    --gray-100: #f7f8fa;
+    --gray-200: #e9ecef;
+    --gray-300: #dee2e6;
+    --gray-400: #868e96;
+    --gray-500: #6c757d;
+    --gray-600: #495057;
+    --gray-700: #343a40;
+    --gray-800: #212529;
+    --green-500: #22c55e;
+    --green-100: #dcfce7;
+    --amber-500: #f59e0b;
+    --amber-100: #fef3c7;
+    --red-500: #ef4444;
+    --red-100: #fee2e2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-800);
+    line-height: 1.7;
+  }
+
+  /* ============ HEADER ============ */
+  .header {
+    background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 50%, var(--blue-500) 100%);
+    color: var(--white);
+    padding: 56px 20px 46px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before, .header::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header::before { top: -50%; right: -20%; width: 400px; height: 400px; }
+  .header::after  { bottom: -40%; left: -10%; width: 300px; height: 300px; }
+  .header-content { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 20px; border-radius: 20px;
+    font-size: 13px; letter-spacing: 2px; margin-bottom: 18px;
+  }
+  .header h1 { font-size: 36px; font-weight: 700; margin-bottom: 10px; letter-spacing: 1px; }
+  .header .subtitle { font-size: 16px; opacity: 0.85; margin-bottom: 6px; }
+  .header .meta { font-size: 13px; opacity: 0.6; }
+
+  /* ============ CONTAINER ============ */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* ============ TOP BAR (Progress + Dashboard toggle) ============ */
+  .top-bar {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px 28px;
+    margin-top: -30px;
+    position: relative; z-index: 2;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .progress-label { font-size: 14px; color: var(--gray-600); white-space: nowrap; }
+  .progress-bar-wrap { flex: 1; min-width: 160px; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden; }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-600), var(--blue-500));
+    border-radius: 4px; transition: width 0.4s ease; width: 0%;
+  }
+  .progress-text { font-size: 13px; color: var(--blue-700); font-weight: 600; white-space: nowrap; }
+  .btn-dashboard {
+    padding: 8px 20px; border: 1.5px solid var(--blue-500); border-radius: 8px;
+    background: var(--white); color: var(--blue-600); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+  }
+  .btn-dashboard:hover { background: var(--blue-500); color: var(--white); }
+
+  /* ============ INTRO ============ */
+  .intro-card {
+    background: var(--white); border-radius: 12px; padding: 28px;
+    margin-top: 22px; box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+    border-left: 4px solid var(--blue-500);
+  }
+  .intro-card h3 { font-size: 18px; color: var(--blue-900); margin-bottom: 8px; }
+  .intro-card p { font-size: 14px; color: var(--gray-600); line-height: 1.8; }
+
+  /* ============ DASHBOARD ============ */
+  .dashboard-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200;
+    justify-content: center; align-items: flex-start; padding: 40px 20px; overflow-y: auto;
+  }
+  .dashboard-overlay.show { display: flex; }
+  .dashboard {
+    background: var(--white); border-radius: 16px; width: 100%; max-width: 760px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.18); overflow: hidden; animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .dash-header {
+    background: linear-gradient(135deg, var(--blue-800), var(--blue-600));
+    color: var(--white); padding: 28px 30px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .dash-header h2 { font-size: 22px; font-weight: 700; }
+  .dash-close {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1); color: var(--white); font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+  }
+  .dash-close:hover { background: rgba(255,255,255,0.25); }
+  .dash-body { padding: 24px 30px; }
+
+  /* Dash stats */
+  .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .dash-stat {
+    background: var(--blue-50); border-radius: 10px; padding: 18px; text-align: center;
+    border: 1px solid var(--blue-100);
+  }
+  .dash-stat .num { font-size: 32px; font-weight: 700; color: var(--blue-800); }
+  .dash-stat .lbl { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+
+  /* Dash table */
+  .dash-table { width: 100%; border-collapse: collapse; }
+  .dash-table th, .dash-table td { padding: 12px 14px; text-align: left; }
+  .dash-table th {
+    font-size: 12px; font-weight: 600; color: var(--gray-500); text-transform: uppercase;
+    border-bottom: 2px solid var(--gray-200); letter-spacing: 0.5px;
+  }
+  .dash-table td { font-size: 14px; border-bottom: 1px solid var(--gray-100); }
+  .dash-table .ep-num { font-weight: 600; color: var(--blue-700); }
+  .dash-table .ep-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .status-done { color: var(--green-500); }
+  .status-pending { color: var(--gray-400); }
+  .status-progress { color: var(--amber-500); }
+
+  .dash-actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-sm {
+    padding: 8px 18px; border-radius: 8px; border: 1px solid var(--gray-300);
+    background: var(--white); color: var(--gray-600); font-size: 13px; cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-sm:hover { border-color: var(--blue-400); color: var(--blue-600); background: var(--blue-50); }
+  .btn-sm.danger:hover { border-color: var(--red-500); color: var(--red-500); background: var(--red-100); }
+  .dash-footer { font-size: 12px; color: var(--gray-400); margin-top: 16px; }
+
+  /* ============ PART SECTION ============ */
+  .part-section { margin-top: 36px; }
+  .part-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .part-number {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+    color: var(--white); display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 18px; flex-shrink: 0;
+  }
+  .part-title { font-size: 22px; font-weight: 700; color: var(--blue-900); }
+  .part-desc { font-size: 13px; color: var(--gray-400); margin-top: 2px; }
+
+  /* ============ EPISODE CARD ============ */
+  .episode-list { display: flex; flex-direction: column; gap: 12px; }
+  .episode-card {
+    background: var(--white); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    border: 1px solid transparent;
+  }
+  .episode-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-1px); }
+  .episode-card.playing { border-color: var(--blue-400); box-shadow: 0 4px 20px rgba(43,123,214,0.12); }
+  .episode-card.done { border-left: 3px solid var(--green-500); }
+
+  .episode-inner { display: flex; align-items: stretch; }
+  .episode-left {
+    width: 52px; background: var(--blue-100); display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0; transition: background 0.2s ease;
+  }
+  .episode-card.playing .episode-left { background: var(--blue-500); }
+  .episode-card.done .episode-left { background: var(--green-100); }
+  .episode-num { font-size: 16px; font-weight: 700; color: var(--blue-700); transition: color 0.2s ease; }
+  .episode-card.playing .episode-num { color: var(--white); }
+  .episode-card.done .episode-num { color: var(--green-500); }
+
+  .episode-body { flex: 1; padding: 18px 20px; min-width: 0; }
+  .episode-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .episode-title { font-size: 15px; font-weight: 600; color: var(--gray-800); margin-bottom: 4px; }
+  .episode-topic { font-size: 12px; color: var(--gray-400); margin-bottom: 10px; }
+
+  /* Show script button */
+  .btn-script {
+    padding: 4px 12px; border: 1px solid var(--gray-300); border-radius: 6px;
+    background: var(--white); color: var(--gray-500); font-size: 12px; cursor: pointer;
+    transition: all 0.2s ease; white-space: nowrap; flex-shrink: 0;
+  }
+  .btn-script:hover { border-color: var(--blue-400); color: var(--blue-600); background: var(--blue-50); }
+  .btn-script.open { border-color: var(--blue-400); color: var(--blue-600); background: var(--blue-50); }
+
+  /* Script panel */
+  .script-panel {
+    display: none; margin-top: 14px; padding: 16px 18px;
+    background: var(--blue-50); border-radius: 8px;
+    font-size: 13px; color: var(--gray-700); line-height: 1.9;
+    border: 1px solid var(--blue-100);
+  }
+  .script-panel.show { display: block; }
+
+  /* Player */
+  .episode-player { display: flex; align-items: center; gap: 12px; }
+  .play-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: none;
+    background: var(--blue-500); color: white; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .play-btn:hover { background: var(--blue-600); transform: scale(1.08); }
+  .play-btn:active { transform: scale(0.95); }
+  .play-btn svg { width: 16px; height: 16px; }
+  .time-bar-wrap { flex: 1; min-width: 80px; height: 4px; background: var(--gray-200); border-radius: 2px; cursor: pointer; position: relative; overflow: hidden; }
+  .time-bar { height: 100%; background: var(--blue-500); border-radius: 2px; width: 0%; transition: width 0.1s linear; pointer-events: none; }
+  .time-text { font-size: 11px; color: var(--gray-400); flex-shrink: 0; width: 36px; text-align: right; }
+
+  /* Done badge */
+  .done-badge {
+    display: none; font-size: 11px; font-weight: 600; color: var(--green-500);
+    background: var(--green-100); padding: 2px 10px; border-radius: 10px;
+  }
+  .episode-card.done .done-badge { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* ============ BOTTOM BAR ============ */
+  .now-playing-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: white;
+    border-top: 1px solid var(--gray-200); padding: 12px 24px;
+    display: none; align-items: center; gap: 14px; z-index: 100;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+  }
+  .now-playing-bar.active { display: flex; }
+  .np-info { flex: 1; min-width: 0; }
+  .np-title { font-size: 13px; font-weight: 600; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-sub { font-size: 11px; color: var(--gray-400); }
+
+  /* ============ FOOTER ============ */
+  .footer { text-align: center; padding: 40px 20px; color: var(--gray-400); font-size: 13px; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .header h1 { font-size: 26px; }
+    .header { padding: 40px 16px 36px; }
+    .container { padding: 0 12px 40px; }
+    .episode-body { padding: 14px 16px; }
+    .part-title { font-size: 18px; }
+    .top-bar { padding: 14px 18px; margin-top: -18px; }
+    .dash-stats { grid-template-columns: repeat(2, 1fr); }
+    .now-playing-bar { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-content">
+    <span class="header-badge">企业内部培训</span>
+    <h1>产品思维</h1>
+    <p class="subtitle">从新手到资深产品人 · 播客精讲系列</p>
+    <p class="meta">原著：刘飞 · 中信出版集团 · 共9期播客</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Top bar: progress + dashboard -->
+  <div class="top-bar">
+    <span class="progress-label">📖 学习进度</span>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="globalProgress"></div></div>
+    <span class="progress-text" id="progressText">0 / 9 期</span>
+    <button class="btn-dashboard" onclick="openDashboard()" title="查看学习管理看板">📊 学习看板</button>
+  </div>
+
+  <!-- Introduction -->
+  <div class="intro-card">
+    <h3>📚 关于本课程</h3>
+    <p>《产品思维》是滴滴前产品负责人刘飞的经典之作。本书从"认知用户 → 创造价值 → 产品落地"三大模块，系统讲解产品经理的核心思维框架。本播客系列将其精华提炼为9期节目，每期约2分钟，方便你在通勤、午休或工作间隙高效学习。点击每期卡片上的「📄 讲稿」按钮可以查看当期播客的文字稿。</p>
+  </div>
+
+  <!-- ============ EPISODES ============ -->
+
+  <!-- Part 1: 认知用户 -->
+  <section class="part-section">
+    <div class="part-header">
+      <div class="part-number">1</div>
+      <div><div class="part-title">认知用户</div><div class="part-desc">理解用户是谁、在什么场景下、为什么有需求</div></div>
+    </div>
+    <div class="episode-list">
+
+      <!-- EP01 -->
+      <div class="episode-card" data-ep="1">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">01</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">导读：什么是产品思维 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">从外到内的认知方法 · 三大模块概览</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">欢迎收听《产品思维》企业内训播客，我是你的学习伙伴。今天我们来开启这本书的导读，聊聊到底什么是产品思维。<br><br>刘飞老师在这本书的自序里说了一句话让我印象很深：产品思维是新人迫切需要却难以获取的能力。为什么？因为很多公司只教工具和流程，却不教思维方式。<br><br>那产品思维到底是什么呢？简单来说，它是一种从外到内的认知方法。什么叫从外到内？就是先理解用户、理解市场，再回过头来想我们应该做什么产品，而不是拍脑袋说"我觉得应该做个什么功能"。<br><br>这本书把产品思维拆成了三个核心模块。第一个是认知用户，也就是深入了解你的用户是谁、他们在什么场景下有什么需求。第二个是创造价值，在理解用户的基础上，做出真正能解决问题的产品。第三个是产品落地，找到实现产品价值的方法，并且通过迭代不断优化。<br><br>这三个模块构成了一套完整的思维框架。无论你是产品经理、设计师、工程师还是运营，这套思维方式都能帮你做出更好的决策。<br><br>在接下来的几期节目中，我们会逐一拆解这三个模块的具体内容，用最通俗的语言把刘飞老师的核心观点讲给你听。准备好笔记本，我们的产品思维之旅，现在开始。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/f9f7632c-55aa-4ca7-917c-51df755a2555/ep01.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EP02 -->
+      <div class="episode-card" data-ep="2">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">02</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">用户画像与用户群体 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">从标签到活生生的人 · 人群区分与用户生命周期</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">欢迎回来，这一期我们来聊认知用户的第一个核心工具：用户画像和用户群体。<br><br>刘飞老师说，用户画像是认知用户的第一步。但这里有一个常见的误区：很多人以为用户画像就是写一行标签，比如"女，三十一岁，北京人，服装店老板"。这不叫用户画像，这叫统计数据。<br><br>真正的用户画像必须满足两个条件：第一，具体详细到个体；第二，真实自然感知。刘飞老师举了个例子：你要描述的不是一个标签，而是一个活生生的人。比如外卖小哥李东，二十三岁，浙江农村来的，在工地搬过砖、做过保安、摆过摊，现在送外卖当了组长，跟老乡住在郊区的群租房，周末打牌或者玩王者荣耀。<br><br>你看，这样的画像才有真实感。用户画像之所以重要，是因为它是所有产品决策的试金石。你把一个活生生的用户扔到你的产品场景里，马上就能发现问题。<br><br>那用户群体又是什么呢？它是用户画像的补充。当你的产品规模变大，你不能只靠一个画像做决策了。这时候需要做用户群体的区分：谁是核心用户？谁是边缘用户？谁在增长阶段？谁在流失阶段？<br><br>刘飞老师特别强调：区分用户群体要基于真实的用户认知，而不是机械套用方法论。同时要警惕一个陷阱，生命周期划分是平台视角不是用户视角，划分完人群之后，还是要回到每个用户的需求本身去思考。<br><br>好，总结一下：先用用户画像建立对一个真实个体的深度理解，再用用户群体做人群的区分和归类，两者结合，才能建立完整的用户认知体系。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/c52fee05-3669-4a6e-9260-79a9df4f2289/ep02.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EP03 -->
+      <div class="episode-card" data-ep="3">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">03</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">用户场景与用户心智 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">物理环境 · 社会场景 · 心流 · 社会心智与认知偏误</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">这一期我们继续认知用户的话题，来讲两个非常重要的约束条件：用户场景和用户心智。<br><br>先问一个问题：同样一个人，为什么在办公室用电脑时是个理性决策者，在地铁上用手机时却容易冲动消费？答案就藏在用户场景里。<br><br>刘飞老师把用户场景拆成了三个层面。第一是物理环境，比如你是在室内还是室外、是开车还是走路、网络好不好。第二是社会场景，比如你在开会还是在摸鱼、周围有人还是没人。第三是用户心流，也就是你当时的心理状态，是焦虑还是放松。<br><br>这些场景因素会直接影响用户的需求和行为。举个例子，同样是想吃饭，在家用手机叫外卖和在商场里逛着找餐厅，决策逻辑完全不同。场景就是需求的限制条件，它决定了需求的适用范围。<br><br>说完场景，我们再讲用户心智。刘飞老师打了一个很妙的比方：用户心智就像一个函数，想法等于F括号里X、Y、Z。这里的X、Y、Z就是用户的感知和场景参数。你越了解这个函数，就越能在信息不全的情况下做出准确判断。<br><br>用户心智包括两个层面。社会心智指的是社会阶层、经济资源、文化背景对一个人的影响，这个相对固定，很难被外力改变。认知行为心智则是心理学层面的，比如各种认知偏误，像损失厌恶、锚定效应、框架效应等等。<br><br>刘飞老师给了四条关于用户心智的建议：获取足够完善的用户画像和场景，了解普遍的认知偏误，保持极强的同理心，以及用科学论证反复检验你的判断。<br><br>记住一句话：用户心智是用户需求的根源。理解了用户心智，你才能理解他为什么会有这样的需求。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/e2ffece6-33b4-4e97-82d9-004bfaf79002/ep03.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EP04 -->
+      <div class="episode-card" data-ep="4">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">04</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">需求识别：找到真实有效的需求 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">需求的七条定义 · 诉求不等于需求 · 时空约束</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">欢迎回来。前两期我们聊了用户画像、场景和心智，这一期我们把认知用户模块收个尾，来讲讲怎么找到真实有效的需求。<br><br>刘飞老师给需求下了七个定义，我挑其中最重要的四个来讲。<br><br>第一，需求是用户对解决现存问题的需要，而不是用户说要什么就是什么。亨利福特有句话说得特别好：如果你问人们想要什么，他们会说更快的马，而不是汽车。需求藏在问题背后，不藏在用户说的话里。<br><br>第二，需求是有边界的。不是功能越多越好，满足超过一定边界，边际收益会骤降。你给用户加一百个功能，他可能只用其中三个。好的产品经理知道什么时候该停下来。<br><br>第三，用户的诉求不等于需求。用户说我想要一个更快的下载速度，这可能是诉求。但他真正需要的是什么？也许是不要在工作时被打断。诉求是表象，需求才是本质。<br><br>第四，需求有其时空约束。同样的需求，在不同时间、不同地点、不同场景下，可能完全不一样。白天的需求和晚上的需求不同，在家和在公司的需求也不同。<br><br>刘飞老师还特别提醒：用户是需求的集合，需求不是孤立存在的。一个用户身上可能有多个需求，这些需求之间还有优先级和关联。而且需求有不同层次，深层需求比表层需求更持久、更永恒。<br><br>最后总结一下认知用户这个模块：用户画像帮你看清用户是谁，场景和心智帮你理解用户为什么有需求，需求分析帮你找到真正值得解决的问题。三者环环相扣，缺一不可。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/888105dd-049e-4c73-b2b7-f11623fe3816/ep04.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Part 2: 创造价值 -->
+  <section class="part-section">
+    <div class="part-header">
+      <div class="part-number">2</div>
+      <div><div class="part-title">创造价值</div><div class="part-desc">在理解用户的基础上，做出真正解决问题的产品</div></div>
+    </div>
+    <div class="episode-list">
+
+      <!-- EP05 -->
+      <div class="episode-card" data-ep="5">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">05</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">用户价值：用户觉得好才是真的好 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">用户价值三要素 · 主观感受与客观指标 · 避免自我代入</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">从这一期开始，我们进入第二个大模块：创造价值。今天讲第一个概念，用户价值。<br><br>刘飞老师对用户价值有三个核心观点。第一，用户价值的主体是用户，不是你或者老板定义的。你觉得好不算好，用户觉得好才是真的好。第二，用户价值是在使用产品时产生的，不是在发布会上宣布的。第三，用户价值是主观感受，不是客观指标。<br><br>这话听起来简单，但很多产品人经常犯的错误就是把自己当成用户。你天天琢磨自己的产品，对每一个功能都了如指掌，但你跟一个第一次打开APP的用户完全是两个人。你看到的是精美的设计，他可能连注册按钮都找不到。<br><br>那怎么判断用户价值呢？刘飞老师给出的核心标准就是一条：你的产品能不能帮用户解决问题，以及用户主观上是否认为你的产品帮到了他。<br><br>这里面有一个很反直觉的点：用户价值和新功能数量没有直接关系。有时候你加了十个功能，用户价值反而降低了，因为产品变复杂了。用户需要的不是你做了多少，而是你帮他省了多少麻烦。<br><br>所以，做产品决策的时候，与其问"这个功能酷不酷"，不如问"这个功能帮用户解决了什么问题，用户会因此觉得这个产品更好用吗"。把这句话贴在工位上，能少走很多弯路。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/b6d02c34-8473-4f8a-92e1-786922e8c139/ep05.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EP06 -->
+      <div class="episode-card" data-ep="6">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">06</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">产品价值：公式、陷阱与五个标准 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">新旧体验差 · 迁移成本 · 一句话讲清楚产品价值</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">上一期我们讲了用户价值，这一期我们把它升级一步，来聊聊产品价值。<br><br>刘飞老师提出了一个非常有解释力的公式：产品价值等于新产品的用户价值减去旧产品的用户价值，再减去迁移成本。这个公式看着简单，里面藏着三个常见的坑。<br><br>第一个坑是忽视旧体验。很多创业者在做产品的时候，眼睛里只看到自己产品有多好，忘了用户已经在用别的东西了。你做了一个新的笔记软件，确实比纸笔好用，但用户已经在用另一款笔记软件很多年了，你的优势在哪里？用户为什么要换？<br><br>第二个坑是识别了错误的旧体验。你以为用户在跟竞品比较，其实用户根本不跟竞品比，他在跟"不做这件事"比较。你做了一个团队协作工具，用户不是在选择你这还是别人那，他可能觉得微信群就够用了。<br><br>第三个坑是忽视迁移成本。就算你的产品确实更好，用户换过来也是有成本的。要导入数据、要重新学习、要说服团队成员一起换。这些成本如果太高，产品再好也难推广。<br><br>另外，刘飞老师还给出了产品核心价值的五个标准：要符合用户价值、对应的旧体验要差、覆盖用户要够多、要能用一句简单的话讲清楚、以及你自己要有经验或资源优势。<br><br>最后记住这句话：好的创业项目和好的商业模式，永远要一句话就能讲清楚。如果你的产品讲了三句话还说不明白，那可能这个产品价值本身就不够清晰。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/4b2bc43b-3e17-4f47-b575-695f0fc8d040/ep06.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EP07 -->
+      <div class="episode-card" data-ep="7">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">07</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">用户体验：可用·易用·稳定·惊喜 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">四层体验模型 · 用户体验地图 · 永久性超预期</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">这一期是创造价值模块的最后一期，我们来聊用户体验。<br><br>刘飞老师把用户体验拆成了四个层次，按优先级从高到低分别是：可用性、易用性、稳定性，以及可选的超预期体验。这个排序本身就是一个很重要的产品原则。<br><br>第一层是可用性，就是产品能不能让用户达成预期的目的。这是底线，没有任何商量余地。一个视频APP如果连播放都卡顿，界面再漂亮也没用。在做任何体验优化之前，先确保基本功能是可用的。<br><br>第二层是易用性，也就是降低用户达成目的的成本。刘飞老师推荐了一个非常实用的工具叫用户体验地图，就是把用户使用产品的所有触点一一罗列出来，逐个评估优劣。关键是触点要真实完整，线上线下都要覆盖，而且触点之间要有关联，不能割裂。<br><br>第三层是稳定性，就是降低不可用、不易用的概率。大促期间服务器不崩，弱网环境下也能基本使用，遇到异常有合理的处理方案。刘飞老师说，稳定性在复杂场景下要求更高。<br><br>第四层是超预期体验。这个是可选的，不是必须的。而且超预期体验一定要是永久性的，不能是一次性的惊喜。比如微信红包当初就是一个超预期体验，但它变成了产品的永久组成部分。<br><br>总结一下四个原则：始终优先满足可用性，基于体验差酌情提升易用性，降低严重异常的概率和处理成本，只考虑永久性的超预期体验。下次做体验评审的时候，不妨按这个顺序来检查。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/a69615ff-15c8-424c-bae7-62def45857ba/ep07.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Part 3: 产品落地 -->
+  <section class="part-section">
+    <div class="part-header">
+      <div class="part-number">3</div>
+      <div><div class="part-title">产品落地</div><div class="part-desc">找到实现价值的方法，并通过迭代持续优化</div></div>
+    </div>
+    <div class="episode-list">
+
+      <!-- EP08 -->
+      <div class="episode-card" data-ep="8">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">08</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">供给侧能力：产品靠什么落地 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">独立品牌 vs 平台产品 · 供给侧创新 · 商业模式选择</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">欢迎来到产品思维的最后一个模块：产品落地。今天讲供给侧能力。<br><br>什么是供给侧？简单说，就是你的产品靠什么来提供服务。刘飞老师把产品分成了两类。一类是独立品牌产品，像微信、百度搜索，它们单向提供功能和服务，更关注自身的功能体验和服务品质。另一类是平台类产品，像淘宝、滴滴，它们撮合多方，更关注怎么赋能给供给侧的用户。<br><br>那我们怎么认知供给侧呢？刘飞老师给了一套方法。第一步是做供给侧画像，跟用户画像类似，你要清楚你的供给侧角色是谁，他们有什么特征、什么能力、什么诉求。第二步是做供给侧场景分析，把供给侧运作的全流程梳理清楚，不要有任何模糊的地方。<br><br>供给侧创新的路径有两条。一条是模式创新，利用新要素来改造旧模式。另一条是技术创新，用更好的算法、更好的硬件、更好的管理方法来提升效率。刘飞老师指出，在当下移动互联网已经成熟的阶段，模式创新的机会在变少，技术创新的重要性在上升。<br><br>最后是商业模式的选择。主要有两种：流量模式靠广告和变现，交易模式靠赚取差价。两种模式的共同点是都需要规模效应，用户越多，边际成本越低。<br><br>供给侧能力的核心就是一句话：你想创造什么样的用户价值，就需要匹配什么样的供给侧能力。两者不匹配，产品就落不了地。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/d1a7a6a7-16b8-4c91-9066-d4bfb47238d6/ep08.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EP09 -->
+      <div class="episode-card" data-ep="9">
+        <div class="episode-inner">
+          <div class="episode-left"><span class="episode-num">09</span></div>
+          <div class="episode-body">
+            <div class="episode-top">
+              <div>
+                <div class="episode-title">产品迭代与科学思维 <span class="done-badge">✅ 已学</span></div>
+                <div class="episode-topic">迭代四步骤 · 数据思维的十条原则 · 批判思维与证伪</div>
+              </div>
+              <button class="btn-script" onclick="toggleScript(this)" title="查看讲稿">📄 讲稿</button>
+            </div>
+            <div class="script-panel">这是我们《产品思维》播客系列的最后一期，我们来聊产品迭代和科学思维。<br><br>刘飞老师把产品迭代总结为四个步骤的循环。第一步，判断最重要的体验差在哪里。如果你的产品是从零到一的阶段，那核心体验就是可用性。如果是成熟产品，就要找下一个最值得优化的体验方向。<br><br>第二步，用最小成本去尝试新方案。这就是我们常说的MVP，最小可行产品。关键有三点：方案不能过于简陋以至于无法验证，要在保证验证有效的前提下尽量降低成本，而且尝试之前就要定好预期和判断标准。<br><br>第三步，观察结果，识别正误。这一步的核心是数据思维。刘飞老师提了十条数据思维的原则，我挑最重要的两条给大家：数据先于观点，而不是观点先于数据；分析什么问题往往比用什么方法更重要。不要拿着数据去证明自己是对的，而要让数据告诉你真相。<br><br>第四步，坚持对的，放弃错的。这一步听起来简单，做起来难。因为人是天生厌恶承认自己错了的生物。所以刘飞老师特别强调了科学思维的四个价值观。<br><br>第一，尊重客观规律，把自己当成学习者而不是上帝。第二，明确约束条件，认识到任何结果都是多种变量共同作用的结果。第三，抽象有效方法，把自己的方法论当成产品一样不断迭代。第四也是最重要的，具备批判思维和证伪精神。你的每个决策都应该是可被证伪的，这样才能不断否定自己、进化自己。<br><br>到这里，我们九期播客就全部结束了。从认知用户到创造价值，再到产品落地，产品思维的核心就是用户和迭代。希望这套播客能帮你在工作中建立更系统的产品思考方式。感谢收听，我们下本书再见。</div>
+            <div class="episode-player">
+              <button class="play-btn" onclick="togglePlay(this)" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <div class="time-bar-wrap" onclick="seekBar(event, this)"><div class="time-bar"></div></div>
+              <span class="time-text">00:00</span>
+              <audio preload="none" src="https://astron-claw-media-prod.oss-cn-beijing.aliyuncs.com/astron-claw-media-prod/17342714-a5cf-436c-8da5-fd88e0fd6171/ep09.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>本课程基于刘飞《产品思维：从新手到资深产品人》（中信出版集团，2019）制作</p>
+    <p>仅供企业内部培训使用 · 音频由AI播客生成系统合成</p>
+  </footer>
+
+</div>
+
+<!-- ============ DASHBOARD OVERLAY ============ -->
+<div class="dashboard-overlay" id="dashboardOverlay" onclick="if(event.target===this)closeDashboard()">
+  <div class="dashboard">
+    <div class="dash-header">
+      <h2>📊 学习进度管理看板</h2>
+      <button class="dash-close" onclick="closeDashboard()">✕</button>
+    </div>
+    <div class="dash-body">
+      <!-- Stats -->
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="num" id="statCompleted">0</div>
+          <div class="lbl">已完成（期）</div>
+        </div>
+        <div class="dash-stat">
+          <div class="num" id="statPercent">0%</div>
+          <div class="lbl">完成率</div>
+        </div>
+        <div class="dash-stat">
+          <div class="num" id="statRemaining">9</div>
+          <div class="lbl">待学习（期）</div>
+        </div>
+        <div class="dash-stat">
+          <div class="num" id="statTime">0min</div>
+          <div class="lbl">累计学习时长</div>
+        </div>
+      </div>
+
+      <!-- Detail table -->
+      <h3 style="font-size:16px;margin-bottom:12px;color:var(--gray-700)">📋 各期完成情况</h3>
+      <div style="overflow-x:auto;">
+      <table class="dash-table" id="dashTable">
+        <thead>
+          <tr><th>期数</th><th>主题</th><th>状态</th><th>时长</th><th>完成时间</th></tr>
+        </thead>
+        <tbody id="dashTableBody"></tbody>
+      </table>
+      </div>
+
+      <!-- Actions -->
+      <div class="dash-actions">
+        <button class="btn-sm" onclick="exportProgress()">📥 导出进度报告</button>
+        <button class="btn-sm danger" onclick="resetProgress()">🔄 重置所有进度</button>
+      </div>
+      <div class="dash-footer">
+        ⚠️ 进度数据保存在当前浏览器的本地存储中。更换浏览器或清除缓存会导致数据丢失。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Now Playing Bar -->
+<div class="now-playing-bar" id="nowPlaying">
+  <button class="play-btn" id="npPlayBtn" onclick="toggleGlobalPlay()" aria-label="播放/暂停">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <div class="np-info">
+    <div class="np-title" id="npTitle">未在播放</div>
+    <div class="np-sub" id="npSub"></div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const STORAGE_KEY = 'product_thinking_progress';
+let currentAudio = null;
+let currentBtn = null;
+let currentCard = null;
+let progressInterval = null;
+const totalEpisodes = 9;
+
+// Episode metadata
+const episodeMeta = {
+  1: { title:'导读：什么是产品思维', module:'认知用户', duration:118 },
+  2: { title:'用户画像与用户群体', module:'认知用户', duration:126 },
+  3: { title:'用户场景与用户心智', module:'认知用户', duration:130 },
+  4: { title:'需求识别：找到真实有效的需求', module:'认知用户', duration:122 },
+  5: { title:'用户价值：用户觉得好才是真的好', module:'创造价值', duration:107 },
+  6: { title:'产品价值：公式、陷阱与五个标准', module:'创造价值', duration:116 },
+  7: { title:'用户体验：可用·易用·稳定·惊喜', module:'创造价值', duration:120 },
+  8: { title:'供给侧能力：产品靠什么落地', module:'产品落地', duration:112 },
+  9: { title:'产品迭代与科学思维', module:'产品落地', duration:134 },
+};
+
+// Load progress
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+
+function saveProgress(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function markComplete(epNum) {
+  const data = loadProgress();
+  if (!data[epNum] || !data[epNum].completed) {
+    data[epNum] = {
+      completed: true,
+      completedAt: new Date().toISOString(),
+      listenCount: (data[epNum]?.listenCount || 0) + 1,
+      totalTime: ((data[epNum]?.totalTime || 0) + (episodeMeta[epNum]?.duration || 120)),
+      lastListened: new Date().toISOString(),
+    };
+  } else {
+    data[epNum].listenCount = (data[epNum].listenCount || 1) + 1;
+    data[epNum].totalTime = (data[epNum].totalTime || 0) + (episodeMeta[epNum]?.duration || 120);
+    data[epNum].lastListened = new Date().toISOString();
+  }
+  saveProgress(data);
+  return data;
+}
+
+function getCompletedCount(data) {
+  return Object.values(data).filter(d => d.completed).length;
+}
+
+function getTotalTime(data) {
+  return Object.values(data).reduce((sum, d) => sum + (d.totalTime || 0), 0);
+}
+
+// ============ UI UPDATES ============
+function updateUI(data) {
+  if (!data) data = loadProgress();
+  const done = getCompletedCount(data);
+  const pct = totalEpisodes > 0 ? Math.round((done / totalEpisodes) * 100) : 0;
+
+  document.getElementById('globalProgress').style.width = pct + '%';
+  document.getElementById('progressText').textContent = done + ' / ' + totalEpisodes + ' 期';
+
+  // Update episode card states
+  for (let ep = 1; ep <= totalEpisodes; ep++) {
+    const card = document.querySelector(`.episode-card[data-ep="${ep}"]`);
+    if (!card) continue;
+    if (data[ep] && data[ep].completed) {
+      card.classList.add('done');
+    } else {
+      card.classList.remove('done');
+    }
+  }
+}
+
+// ============ AUDIO PLAYER ============
+function formatTime(secs) {
+  if (isNaN(secs) || secs < 0) return '00:00';
+  const m = Math.floor(secs / 60);
+  const s = Math.floor(secs % 60);
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function getPlayerEls(btn) {
+  const player = btn.closest('.episode-player');
+  return {
+    player,
+    timeBar: player.querySelector('.time-bar'),
+    timeText: player.querySelector('.time-text'),
+    audio: player.querySelector('audio'),
+    card: btn.closest('.episode-card'),
+  };
+}
+
+function stopCurrent() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+  if (currentCard) currentCard.classList.remove('playing');
+  if (currentBtn) {
+    currentBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  }
+  if (progressInterval) clearInterval(progressInterval);
+  currentAudio = null; currentBtn = null; currentCard = null;
+  updateNowPlaying(null);
+}
+
+function updateNowPlaying(audio) {
+  const bar = document.getElementById('nowPlaying');
+  if (!audio) { bar.classList.remove('active'); return; }
+  bar.classList.add('active');
+  const card = audio.closest('.episode-card');
+  document.getElementById('npTitle').textContent = card.querySelector('.episode-title').textContent;
+  document.getElementById('npSub').textContent = card.querySelector('.episode-topic').textContent;
+}
+
+function togglePlay(btn) {
+  const { audio, card, timeBar, timeText } = getPlayerEls(btn);
+  const epNum = parseInt(card.dataset.ep);
+
+  if (currentAudio === audio) {
+    if (audio.paused) {
+      audio.play();
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      card.classList.add('playing');
+      card.classList.remove('done');
+    } else {
+      audio.pause();
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      card.classList.remove('playing');
+    }
+    return;
+  }
+
+  stopCurrent();
+  currentAudio = audio; currentBtn = btn; currentCard = card;
+
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+  card.classList.add('playing');
+  card.classList.remove('done');
+  audio.play();
+  updateNowPlaying(audio);
+
+  progressInterval = setInterval(() => {
+    if (!currentAudio) return;
+    const pct = (currentAudio.currentTime / currentAudio.duration) * 100 || 0;
+    timeBar.style.width = pct + '%';
+    timeText.textContent = formatTime(currentAudio.currentTime);
+  }, 200);
+
+  audio.onended = () => {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    card.classList.remove('playing');
+    timeBar.style.width = '0%';
+    timeText.textContent = '00:00';
+    updateNowPlaying(null);
+    clearInterval(progressInterval);
+
+    // Mark complete
+    markComplete(epNum);
+    updateUI();
+    currentAudio = null; currentBtn = null; currentCard = null;
+  };
+
+  audio.ontimeupdate = () => {
+    if (currentAudio && currentAudio.duration) {
+      timeText.textContent = formatTime(currentAudio.currentTime);
+    }
+  };
+}
+
+function seekBar(e, barWrap) {
+  if (!currentAudio) return;
+  const rect = barWrap.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  if (currentAudio.duration) currentAudio.currentTime = pct * currentAudio.duration;
+}
+
+function toggleGlobalPlay() {
+  if (!currentAudio) return;
+  const paused = currentAudio.paused;
+  const icon = paused
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  document.getElementById('npPlayBtn').innerHTML = icon;
+  if (currentBtn) currentBtn.innerHTML = icon;
+  if (currentCard) currentCard.classList.toggle('playing', paused);
+  paused ? currentAudio.play() : currentAudio.pause();
+}
+
+// ============ SCRIPT TOGGLE ============
+function toggleScript(btn) {
+  const panel = btn.closest('.episode-body').querySelector('.script-panel');
+  const isOpen = panel.classList.contains('show');
+  panel.classList.toggle('show');
+  btn.classList.toggle('open', !isOpen);
+  btn.textContent = isOpen ? '📄 讲稿' : '📄 收起';
+}
+
+// ============ DASHBOARD ============
+function openDashboard() {
+  const data = loadProgress();
+  const done = getCompletedCount(data);
+  const totalTime = getTotalTime(data);
+  const pct = totalEpisodes > 0 ? Math.round((done / totalEpisodes) * 100) : 0;
+
+  document.getElementById('statCompleted').textContent = done;
+  document.getElementById('statPercent').textContent = pct + '%';
+  document.getElementById('statRemaining').textContent = totalEpisodes - done;
+  document.getElementById('statTime').textContent = Math.round(totalTime / 60) + 'min';
+
+  // Build table
+  const tbody = document.getElementById('dashTableBody');
+  tbody.innerHTML = '';
+  for (let ep = 1; ep <= totalEpisodes; ep++) {
+    const meta = episodeMeta[ep];
+    const rec = data[ep];
+    const completed = rec && rec.completed;
+    const completedAt = rec && rec.completedAt ? new Date(rec.completedAt).toLocaleString('zh-CN', {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '-';
+    const listenCount = rec ? (rec.listenCount || 0) : 0;
+    const statusHTML = completed
+      ? '<span class="ep-status status-done">✅ 已完成</span>'
+      : (listenCount > 0
+        ? '<span class="ep-status status-progress">🔄 听过' + listenCount + '次(未听完)</span>'
+        : '<span class="ep-status status-pending">⏳ 未学习</span>');
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td class="ep-num">第${ep}期</td>
+      <td>${meta.title}</td>
+      <td>${statusHTML}</td>
+      <td>${formatTime(meta.duration)}</td>
+      <td>${completed ? completedAt : '-'}</td>
+    `;
+    tbody.appendChild(row);
+  }
+
+  document.getElementById('dashboardOverlay').classList.add('show');
+}
+
+function closeDashboard() {
+  document.getElementById('dashboardOverlay').classList.remove('show');
+}
+
+// ============ EXPORT ============
+function exportProgress() {
+  const data = loadProgress();
+  const done = getCompletedCount(data);
+  const totalTime = getTotalTime(data);
+  const pct = totalEpisodes > 0 ? Math.round((done / totalEpisodes) * 100) : 0;
+
+  let csv = '期数,主题,模块,时长(秒),状态,收听次数,完成时间\n';
+  for (let ep = 1; ep <= totalEpisodes; ep++) {
+    const meta = episodeMeta[ep];
+    const rec = data[ep];
+    const completed = rec && rec.completed ? '已完成' : (rec && rec.listenCount > 0 ? '进行中' : '未学习');
+    const completedAt = rec && rec.completedAt ? new Date(rec.completedAt).toISOString() : '';
+    csv += `${ep},"${meta.title}","${meta.module}",${meta.duration},${completed},${rec ? (rec.listenCount || 0) : 0},${completedAt}\n`;
+  }
+  csv += `\n总结,完成率,${pct}%,总时长,${Math.round(totalTime/60)}min,已完成,${done},待学习,${totalEpisodes - done}\n`;
+
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `产品思维学习进度_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetProgress() {
+  if (confirm('确定要清除所有学习进度吗？此操作不可撤销。')) {
+    localStorage.removeItem(STORAGE_KEY);
+    updateUI({});
+    closeDashboard();
+    setTimeout(() => openDashboard(), 200);
+  }
+}
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && e.target === document.body) {
+    e.preventDefault();
+    if (currentAudio) {
+      const paused = currentAudio.paused;
+      const icon = paused
+        ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      if (currentBtn) currentBtn.innerHTML = icon;
+      if (currentCard) currentCard.classList.toggle('playing', paused);
+      document.getElementById('npPlayBtn').innerHTML = icon;
+      paused ? currentAudio.play() : currentAudio.pause();
+    }
+  }
+  if (e.key === 'Escape') closeDashboard();
+});
+
+// ============ INIT ============
+updateUI();
+</script>
+
+</body>
+</html>
